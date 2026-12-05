@@ -1,5 +1,13 @@
 # 개발 가이드
 
+> **English summary.** Contributions are welcome within the single-user, single-host scope defined in
+> [docs/prd.md](docs/prd.md) and [AGENTS.md](AGENTS.md). Toolchain versions are pinned in `mise.toml`.
+> Before opening a PR, run `mise run vet`, `mise run test`, `mise exec -- pnpm --dir web test`,
+> `mise exec -- pnpm --dir web build`, and `shellcheck scripts/*.sh scripts/mobile-e2e/*.sh` as
+> applicable. Never include raw transcripts, real prompts, binding tokens, or host-specific identifiers
+> in issues, PRs, or fixtures. Report security vulnerabilities privately per [SECURITY.md](SECURITY.md),
+> and follow [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+
 이 문서는 로컬 개발과 검증 절차를 설명한다. 제품 경계는 [AGENTS.md](AGENTS.md),
 요구·결정은 [PRD](docs/prd.md)와 [ADR](docs/adr.md)를 따른다.
 

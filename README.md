@@ -1,15 +1,18 @@
 # Herdr Mobile Chat
 
-> **English summary.** Herdr Mobile Chat (`herdr-remote`) is a single-user companion for
-> [Herdr](https://github.com/herdrdev/herdr). It lets you read and continue Claude Code sessions
+[![CI](https://github.com/psw7205/herdr-remote/actions/workflows/ci.yml/badge.svg)](https://github.com/psw7205/herdr-remote/actions/workflows/ci.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+
+> **English summary.** Herdr Mobile Chat (`herdr-remote`) is an open-source, single-user companion for
+> [Herdr](https://github.com/herdrdev/herdr) and Claude Code, licensed under Apache-2.0. It lets you read and continue Claude Code sessions
 > that are already running in Herdr panes from a phone browser, over localhost or Tailscale Serve.
-> The Bridge never runs or resumes agents itself: Herdr owns the processes and PTYs, new sessions
-> are started only by asking Herdr, and chat history is read from Claude Code's native transcripts. It requires macOS, Claude Code, and stock Herdr
-> 0.9.x (socket protocol 22); no fork or patch is needed. Before every write the Bridge re-derives a runtime
-> binding from Herdr's process info, the OS process start time, and Claude Code's per-process session
-> metadata, and it writes nothing when the binding does not match. Codex CLI sessions are shown as
-> read-only chat when Herdr's Codex hook reports their session; Codex input is not supported yet.
-> This is a personal project, not affiliated with Herdr. The documentation is in Korean.
+>
+> - **Safe handoff without taking over ownership:** The Bridge never runs or resumes agents itself—Herdr owns the processes and PTYs, new sessions are started only through Herdr's public API, and chat history is read directly from Claude Code's native JSONL transcripts.
+> - **Fail-closed input verification:** Before every write (text and Enter), the Bridge re-derives a runtime binding from Herdr's process info, the OS process start time, and Claude Code's per-process session metadata, and refuses to write when the binding does not match. Durable command receipts prevent duplicate dispatch on retries.
+> - **Requirements & scope:** macOS, Claude Code, and stock Herdr 0.9.x (socket protocol 22)—no fork or patch is needed. Codex CLI sessions are shown as read-only chat when Herdr's Codex hook reports them.
+> - **Stack & docs:** Go Bridge + React/TypeScript/Vite PWA, tested in CI (`go vet`, `go test -race`, `shellcheck`, `vitest`, Vite build). See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), and [LICENSE](LICENSE).
+>
+> This is an independent open-source project, not affiliated with Herdr or Anthropic. The main documentation below is in Korean.
 
 Herdr에서 이미 실행 중인 coding agent를 모바일 브라우저에서 확인하고 같은 session에
 입력하는 single-user, single-host client다. Herdr가 process와 PTY를 소유하고,
@@ -253,6 +256,7 @@ prompt와 transcript 본문은 log에 쓰지 않는다.
 | --- | --- |
 | [AGENTS.md](AGENTS.md) | agent 작업 규칙과 제품 불변식 |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | 개발 server, 검증, issue·PR 정책 |
+| [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | 커뮤니티 행동 강령 (Contributor Covenant 2.1) |
 | [SECURITY.md](SECURITY.md) | 취약점 비공개 신고와 보안 범위 |
 | [PRD](docs/prd.md) | 제품 요구와 범위 |
 | [ADR](docs/adr.md) | architecture 결정 |
