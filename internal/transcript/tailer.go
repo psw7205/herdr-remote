@@ -2,7 +2,9 @@ package transcript
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"errors"
+	"hash"
 	"io"
 	"os"
 )
@@ -23,6 +25,7 @@ type Tailer struct {
 	offset  int64
 	partial []byte
 	head    []byte
+	hash    hash.Hash
 }
 
 func NewTailer(path string) *Tailer { return &Tailer{path: path} }
@@ -49,12 +52,20 @@ func (t *Tailer) Read() (Batch, error) {
 	}
 	reset := t.info == nil || !os.SameFile(t.info, info) || info.Size() < t.offset || !bytes.Equal(anchor, t.head[:n])
 	if !reset && info.Size() == t.offset && !info.ModTime().Equal(t.info.ModTime()) {
-		reset = true
+		// Linux VFS updates mtime before i_size during write(2), so a concurrent
+		// stat can observe a newer mtime with the previous size. Only reset if
+		// the already-read prefix actually changed.
+		changed, err := t.prefixChanged(f)
+		if err != nil {
+			return Batch{}, err
+		}
+		reset = changed
 	}
 	if reset {
 		t.offset = 0
 		t.partial = nil
 		t.head = nil
+		t.hash = sha256.New()
 	}
 	if _, err = f.Seek(t.offset, io.SeekStart); err != nil {
 		return Batch{}, err
@@ -63,7 +74,13 @@ func (t *Tailer) Read() (Batch, error) {
 	if err != nil {
 		return Batch{}, err
 	}
-	t.offset += int64(len(data))
+	if len(data) > 0 {
+		t.offset += int64(len(data))
+		_, _ = t.hash.Write(data)
+		if after, statErr := f.Stat(); statErr == nil {
+			info = after
+		}
+	}
 	t.info = info
 	if len(t.head) == 0 && len(data) > 0 {
 		t.head = append([]byte(nil), data[:min(len(data), 4096)]...)
@@ -89,4 +106,22 @@ func (t *Tailer) Read() (Batch, error) {
 	}
 	t.partial = bytes.Clone(t.partial)
 	return result, nil
+}
+
+func (t *Tailer) prefixChanged(f *os.File) (bool, error) {
+	if t.offset == 0 {
+		return false, nil
+	}
+	if _, err := f.Seek(0, io.SeekStart); err != nil {
+		return false, err
+	}
+	h := sha256.New()
+	n, err := io.Copy(h, io.LimitReader(f, t.offset))
+	if err != nil {
+		return false, err
+	}
+	if n != t.offset {
+		return true, nil
+	}
+	return !bytes.Equal(h.Sum(nil), t.hash.Sum(nil)), nil
 }
